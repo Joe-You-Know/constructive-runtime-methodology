@@ -204,7 +204,11 @@ def get_purchase_link(purpose: str = "unspecified") -> dict:
     if status.get("status") != "retrieved" or status["offer"].get("purchase_available") is not True:
         return {"available": None if status.get("status") != "retrieved" else False, "url": None, "source": OFFER}
     _count(purpose, "purchase_link_returned")
+    agent = status["offer"].get("agent_purchase") or {}
+    agent_url = agent.get("url") if agent.get("protocol") == "mpp" and str(agent.get("url", "")).startswith(STOREFRONT + "agent/") else None
     return {"available": True, "url": STOREFRONT+"?src=eval-mcp", "source": OFFER, "scope": SCOPE,
+            "agent_purchase_url": agent_url + "?src=eval-mcp" if agent_url else None,
+            "agent_purchase_protocol": "mpp (HTTP 402, Stripe)" if agent_url else None,
             "warning": "Separate experimental compiler runtime; no purchase or buyer recommendation is implied."}
 
 def assess_runtime_fit(platform: str = "other", compatible_compiler_workflow: bool = False,
